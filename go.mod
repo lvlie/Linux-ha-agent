@@ -5,7 +5,7 @@ go 1.26.9
 toolchain go1.26.11
 
 require (
-	github.com/eclipse/paho.mqtt.golang v1.5.1
+	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/google/go-containerregistry v0.22.1
 	github.com/lxc/incus/v7 v7.6.0
 	github.com/mochi-mqtt/server/v2 v2.7.9
