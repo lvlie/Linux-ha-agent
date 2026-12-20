@@ -19,7 +19,7 @@ buildGoModule {
   };
 
   # Update after changing go.mod: set to lib.fakeHash, build, copy the "got" hash.
-  vendorHash = "sha256-ZmcbrusG2Phgx4fBqTJAyK0Kp8MF8Rlf3zf+Q3N3FVM=";
+  vendorHash = "sha256-AJgHwZeg/axIfNyIOk/0YYp2ogwucPZF96TtjK09GLg=";
 
   subPackages = [ "cmd/linux-ha-agent" ];
   env.CGO_ENABLED = 0;

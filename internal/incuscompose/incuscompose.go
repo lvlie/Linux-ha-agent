@@ -9,6 +9,7 @@ package incuscompose
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -110,8 +111,25 @@ func Upgrade(ctx context.Context, r runner.Runner, dir, service string) error {
 	}
 	cmd := runner.Command("sh", "-c", `cd "$1" && shift && exec "$@"`, "sh", dir,
 		"incus-compose", "up", "--detach", "--pull", "always", "--no-deps", service)
-	_, err := runner.Check(ctx, r, cmd.WithEnv(incusEnv()...))
+	res, err := runner.Check(ctx, r, cmd.WithEnv(incusEnv()...))
+	if err != nil && cacheTLSError(res) {
+		return fmt.Errorf("%s: %w", cacheTLSHint, err)
+	}
 	return err
+}
+
+// cacheTLSHint explains the failure that Incus 7.8 brought to incus-compose
+// 1.4.2 and earlier: Incus now fetches an image shared with another project
+// from its source server over https, and those releases do not pin the
+// server certificate on a unix socket connection.
+const cacheTLSHint = "incus-compose could not copy the image from its cache project over TLS; " +
+	"Incus 7.8 and later need an incus-compose that includes lxc/incus-compose commit 8189ac5 (after v1.4.2), see the README"
+
+// cacheTLSError reports whether incus-compose failed to verify the Incus
+// certificate while copying an image out of its incus-compose-cache project.
+func cacheTLSError(res runner.Result) bool {
+	out := res.Stderr + res.Stdout
+	return strings.Contains(out, "incus-compose-cache") && strings.Contains(out, "tls: failed to verify certificate")
 }
 
 // incusEnv returns the agent's INCUS_* variables as key, value pairs.

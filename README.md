@@ -184,7 +184,14 @@ Containers, on hosts and inside guests:
   https listener for the healthd sidecar. Since incus-compose 1.4 an ic-dns
   sidecar is created for every project, which also needs https; without it
   every upgrade fails, so set both `INCUS_COMPOSE_NO_HEALTHD=true` and
-  `INCUS_COMPOSE_NO_DNS=true`.
+  `INCUS_COMPOSE_NO_DNS=true`. Incus 7.8 and later fetch an image that
+  another project already has from its source server over https, which
+  incus-compose 1.4.2 and earlier cannot do over a unix socket: every
+  upgrade fails with `tls: failed to verify certificate` while copying the
+  image out of the `incus-compose-cache` project. Use an incus-compose that
+  includes [8189ac5](https://github.com/lxc/incus-compose/commit/8189ac5)
+  (the first release after 1.4.2, or
+  `go install github.com/lxc/incus-compose/cmd/incus-compose@8189ac5`).
 - New images are detected by comparing local image digests with the registry
   (HEAD requests, which do not count against Docker Hub limits). Containers
   pinned by digest are left alone; standalone containers are reported but not

@@ -2,8 +2,10 @@ package incuscompose
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/lvlie/linux-ha-agent/internal/runner"
@@ -94,5 +96,24 @@ func TestUpgrade(t *testing.T) {
 	}
 	if err := Upgrade(context.Background(), &runner.Fake{}, "/root/web", "app"); err == nil {
 		t.Error("expected an error without incus-compose")
+	}
+}
+
+func TestUpgradeCacheTLSHint(t *testing.T) {
+	tlsErr := `create failed: project image: image(abc): in an operation: Get "https://192.168.0.50:8443/1.0/images/abc?project=incus-compose-cache&secret=x": ` +
+		`tls: failed to verify certificate: x509: cannot validate certificate for 192.168.0.50 because it doesn't contain any IP SANs`
+	f := (&runner.Fake{}).On("sh incus-compose", runner.Result{}).On("incus-compose up", runner.Result{Stderr: tlsErr, ExitCode: 1})
+	err := Upgrade(context.Background(), f, "/root/web", "app")
+	if err == nil || !strings.Contains(err.Error(), "8189ac5") || !strings.Contains(err.Error(), "IP SANs") {
+		t.Fatalf("got %v", err)
+	}
+	var exit *runner.ExitError
+	if !errors.As(err, &exit) {
+		t.Errorf("the exit error is not wrapped: %v", err)
+	}
+
+	f = (&runner.Fake{}).On("sh incus-compose", runner.Result{}).On("incus-compose up", runner.Result{Stderr: "no such image", ExitCode: 1})
+	if err := Upgrade(context.Background(), f, "/root/web", "app"); err == nil || strings.Contains(err.Error(), "8189ac5") {
+		t.Errorf("hint on an unrelated error: %v", err)
 	}
 }
