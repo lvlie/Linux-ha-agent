@@ -97,7 +97,9 @@ services:
     image: ${REGISTRY}/busybox:1.36
     command: [sleep, "2147483647"]
 YAML
-  (cd /root/icapp && incus-compose up --detach)
+  # Its healthd and ic-dns sidecars (1.4+) would reach Incus at 127.0.0.1,
+  # which a container cannot; the agent runs with the same settings.
+  (cd /root/icapp && INCUS_COMPOSE_NO_HEALTHD=true INCUS_COMPOSE_NO_DNS=true incus-compose up --detach)
 fi
 
 incus list --all-projects
