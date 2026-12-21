@@ -123,7 +123,8 @@ func Upgrade(ctx context.Context, r runner.Runner, dir, service string) error {
 // from its source server over https, and those releases do not pin the
 // server certificate on a unix socket connection.
 const cacheTLSHint = "incus-compose could not copy the image from its cache project over TLS; " +
-	"Incus 7.8 and later need an incus-compose that includes lxc/incus-compose commit 8189ac5 (after v1.4.2), see the README"
+	"Incus 7.8 and later need an incus-compose that includes lxc/incus-compose commit 8189ac5 (after v1.4.2), " +
+	"or INCUS_COMPOSE_IMAGE_CACHE= (empty) on the agent service to turn the cache off, see the README"
 
 // cacheTLSError reports whether incus-compose failed to verify the Incus
 // certificate while copying an image out of its incus-compose-cache project.
