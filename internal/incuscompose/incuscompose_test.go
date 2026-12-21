@@ -104,7 +104,7 @@ func TestUpgradeCacheTLSHint(t *testing.T) {
 		`tls: failed to verify certificate: x509: cannot validate certificate for 192.168.0.50 because it doesn't contain any IP SANs`
 	f := (&runner.Fake{}).On("sh incus-compose", runner.Result{}).On("incus-compose up", runner.Result{Stderr: tlsErr, ExitCode: 1})
 	err := Upgrade(context.Background(), f, "/root/web", "app")
-	if err == nil || !strings.Contains(err.Error(), "8189ac5") || !strings.Contains(err.Error(), "IP SANs") {
+	if err == nil || !strings.Contains(err.Error(), "8189ac5") || !strings.Contains(err.Error(), "INCUS_COMPOSE_IMAGE_CACHE=") || !strings.Contains(err.Error(), "IP SANs") {
 		t.Fatalf("got %v", err)
 	}
 	var exit *runner.ExitError

@@ -192,6 +192,22 @@ Containers, on hosts and inside guests:
   includes [8189ac5](https://github.com/lxc/incus-compose/commit/8189ac5)
   (the first release after 1.4.2, or
   `go install github.com/lxc/incus-compose/cmd/incus-compose@8189ac5`).
+  With incus-compose 1.4.2 or earlier, set `INCUS_COMPOSE_IMAGE_CACHE=`
+  (empty) on the service instead: that turns the image cache off, so each
+  image is pulled straight into its project and nothing is copied out of
+  `incus-compose-cache`. Each project then downloads its own copy of an
+  image. The same setting fixes `no such host` errors there, when the
+  server cannot resolve the name its own certificate is issued for. A
+  drop-in that covers all of this:
+
+  ```ini
+  # /etc/systemd/system/linux-ha-agent.service.d/incus-compose.conf
+  [Service]
+  Environment=INCUS_COMPOSE_NO_HEALTHD=true
+  Environment=INCUS_COMPOSE_NO_DNS=true
+  Environment=INCUS_COMPOSE_IMAGE_CACHE=
+  ```
+
 - New images are detected by comparing local image digests with the registry
   (HEAD requests, which do not count against Docker Hub limits). Containers
   pinned by digest are left alone; standalone containers are reported but not
