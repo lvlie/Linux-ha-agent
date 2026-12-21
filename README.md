@@ -207,6 +207,7 @@ Containers, on hosts and inside guests:
   Environment=INCUS_COMPOSE_NO_DNS=true
   Environment=INCUS_COMPOSE_IMAGE_CACHE=
   ```
+
 - New images are detected by comparing local image digests with the registry
   (HEAD requests, which do not count against Docker Hub limits). Containers
   pinned by digest are left alone; standalone containers are reported but not
